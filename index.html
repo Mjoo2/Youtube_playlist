@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12242e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Uudet videot</title>
+<style>
+:root{--bg:#eef1f4;--surface:#fff;--ink:#12242e;--muted:#5a6b76;--line:#d3dae0;--accent:#d9332b;--on-accent:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a21;--surface:#16262f;--ink:#e8eef2;--muted:#8fa2ae;--line:#26394400;--line:#263944;--accent:#ff5a50;--on-accent:#1a0705;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 16px;letter-spacing:-.01em}
+h2{font-size:1rem;margin:0 0 10px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+input,button{font:inherit;color:inherit}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+button{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 150px}
+.chips{margin:10px 0 0}
+.crow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.crow:first-child{border-top:0}
+.crow>span:first-child{overflow-wrap:anywhere}
+.crow .acts{display:flex;gap:6px;flex:none}
+.crow button{padding:6px 12px}
+.crow button:disabled{opacity:.35;cursor:default}
+details.g{margin-top:8px}
+details.g:first-child{margin-top:0}
+details.g summary{padding:8px 0 4px}
+details.g summary small{color:var(--muted);font-weight:400}
+summary+.video{border-top:0}
+.vlink{display:flex;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.vdel{flex:none;padding:6px 10px;font-size:.85rem}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:.9rem}
+.chip button{padding:0 6px;border:0;background:none;color:var(--muted);font-size:1.1rem;line-height:1}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.presets button{padding:6px 10px;font-size:.85rem}
+#status{margin:10px 0;color:var(--muted);min-height:1.4em}
+#status.err{color:var(--accent);font-weight:600}
+.video{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.video:first-child{border-top:0}
+.video img{width:160px;max-width:40%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--line);flex:none}
+.video b{display:block;font-weight:600}
+.video small{color:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+.list{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.list:first-of-type{border-top:0}
+.list b{display:block;font-weight:600;overflow-wrap:anywhere}
+.list small{color:var(--muted)}
+.list .acts{display:flex;gap:6px;flex-wrap:wrap}
+.list .acts button{padding:6px 10px;font-size:.85rem}
+.empty{color:var(--muted);margin:0}
+a.btn{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;text-decoration:none;font-size:.85rem}
+.presets a.btn{padding:10px 14px;font-size:1rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Uudet videot</h1>
+
+<section>
+  <h2>Kanavat</h2>
+  <div class="row">
+    <div><label for="ch">@käyttäjänimi, kanavan osoite tai kanavan ID</label><input id="ch" placeholder="@kanava" autocapitalize="off" autocomplete="off"></div>
+    <button id="add" class="primary">Lisää kanava</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p style="color:var(--muted);font-size:.85rem;margin:8px 0 0">Videot haetaan ja listataan tässä järjestyksessä. Kunkin kanavan vanhin video on ensin ja uusin viimeisenä.</p>
+</section>
+
+<section>
+  <h2>Aikaväli</h2>
+  <div class="row">
+    <div><label for="from">Alkaen</label><input type="datetime-local" id="from"></div>
+    <div><label for="to">Asti</label><input type="datetime-local" id="to"></div>
+  </div>
+  <div class="presets">
+    <button data-d="1">Viimeiset 24 h</button>
+    <button data-d="7">7 päivää</button>
+    <button data-d="30">30 päivää</button>
+  </div>
+  <div style="margin-top:12px"><button id="go" class="primary">Hae videot</button></div>
+</section>
+
+<div id="status" role="status"></div>
+<section id="savebar" hidden>
+  <h2>Tallenna lista</h2>
+  <div class="row">
+    <div><label for="listName">Listan nimi</label><input id="listName" autocomplete="off"></div>
+    <button id="saveList" class="primary">Tallenna lista</button>
+  </div>
+  <div id="saveOpen" class="presets"></div>
+</section>
+
+<section id="results" hidden></section>
+
+<section>
+  <h2>Tallennetut listat</h2>
+  <div id="lists"></div>
+</section>
+
+<section>
+  <details id="settings">
+    <summary>YouTube API -avain</summary>
+    <p style="color:var(--muted);font-size:.9rem">Avain tallennetaan vain tämän laitteen selaimeen. Luo se Google Cloud Consolessa (YouTube Data API v3).</p>
+    <label for="key">API-avain</label>
+    <div class="row"><div><input id="key" type="password" autocomplete="off"></div><button id="saveKey">Tallenna avain</button></div>
+  </details>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const API = 'https://www.googleapis.com/youtube/v3/';
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let channels = store.get('channels', []);
+let apiKey = store.get('apiKey', '');
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status = (t, err) => { const s = $('status'); s.textContent = t; s.className = err ? 'err' : ''; };
+const ymd = d => { const p = n => String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); };
+
+async function yt(path, params){
+  const url = API + path + '?' + new URLSearchParams({ ...params, key: apiKey });
+  const r = await fetch(url);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || ('Virhe ' + r.status));
+  return j;
+}
+
+function renderChips(){
+  $('chips').innerHTML = channels.map((c, i) => `<div class="crow"><span>${esc(c.title)}</span><span class="acts">
+    <button data-a="up" data-i="${i}" aria-label="Siirrä ylös: ${esc(c.title)}" ${i === 0 ? 'disabled' : ''}>↑</button>
+    <button data-a="down" data-i="${i}" aria-label="Siirrä alas: ${esc(c.title)}" ${i === channels.length - 1 ? 'disabled' : ''}>↓</button>
+    <button data-a="del" data-i="${i}" aria-label="Poista ${esc(c.title)}">×</button></span></div>`).join('');
+}
+
+function parseInput(v){
+  v = v.trim();
+  let m = v.match(/channel\/(UC[\w-]{22})/); if (m) return { id: m[1] };
+  m = v.match(/@([\w.\-]+)/); if (m) return { handle: '@' + m[1] };
+  if (/^UC[\w-]{22}$/.test(v)) return { id: v };
+  if (v) return { handle: '@' + v };
+  return null;
+}
+
+async function addChannel(){
+  if (!apiKey) { $('settings').open = true; return status('Lisää ensin API-avain alhaalta.', true); }
+  const p = parseInput($('ch').value);
+  if (!p) return status('Kirjoita kanavan @nimi, osoite tai ID.', true);
+  try {
+    status('Haetaan kanavaa…');
+    const j = await yt('channels', { part: 'snippet', ...(p.id ? { id: p.id } : { forHandle: p.handle }) });
+    const it = j.items?.[0];
+    if (!it) return status('Kanavaa ei löytynyt. Tarkista nimi.', true);
+    if (!channels.some(c => c.id === it.id)) channels.push({ id: it.id, title: it.snippet.title });
+    store.set('channels', channels); renderChips(); $('ch').value = ''; status('Kanava lisätty: ' + it.snippet.title);
+  } catch (e) { status(e.message, true); }
+}
+
+async function fetchChannel(c, from, to){
+  const out = [];
+  let pageToken;
+  const playlistId = 'UU' + c.id.slice(2);
+  for (let page = 0; page < 10; page++) {
+    const j = await yt('playlistItems', { part: 'snippet,contentDetails', playlistId, maxResults: 50, ...(pageToken ? { pageToken } : {}) });
+    let reachedOlder = false;
+    for (const it of j.items || []) {
+      const pub = new Date(it.contentDetails?.videoPublishedAt || it.snippet.publishedAt);
+      if (pub < from) { reachedOlder = true; continue; }
+      if (pub <= to) out.push({
+        id: it.contentDetails.videoId, title: it.snippet.title, channel: c.title, date: pub,
+        thumb: it.snippet.thumbnails?.medium?.url || it.snippet.thumbnails?.default?.url || ''
+      });
+    }
+    pageToken = j.nextPageToken;
+    if (!pageToken || reachedOlder) break;
+  }
+  return out;
+}
+
+async function search(){
+  if (!apiKey) { $('settings').open = true; return status('Lisää ensin API-avain alhaalta.', true); }
+  if (!channels.length) return status('Lisää vähintään yksi kanava.', true);
+  if (!$('from').value || !$('to').value) return status('Valitse aikaväli.', true);
+  const from = new Date($('from').value);
+  const to = new Date($('to').value);
+  to.setSeconds(59, 999);
+  if (isNaN(from) || isNaN(to)) return status('Tarkista aikavälin päivämäärät ja kellonajat.', true);
+  if (from > to) return status('Alkuaika on loppuajan jälkeen.', true);
+  store.set('range', { from: $('from').value, to: $('to').value });
+  $('go').disabled = true; $('results').hidden = true; $('savebar').hidden = true; current = null;
+  try {
+    status('Haetaan videoita…');
+    const lists = await Promise.allSettled(channels.map(c => fetchChannel(c, from, to)));
+    const videos = [], failed = [];
+    lists.forEach((r, i) => r.status === 'fulfilled' ? videos.push(...r.value.sort((a, b) => a.date - b.date)) : failed.push(channels[i].title + ': ' + r.reason.message));
+    current = { from: $('from').value, to: $('to').value, videos: videos.map(v => ({ ...v, date: v.date.toISOString() })) };
+    renderVideos(current.videos);
+    $('listName').value = rangeName(current.from, current.to);
+    $('savebar').hidden = !videos.length;
+    $('saveOpen').innerHTML = ytLinks(current.videos);
+    let msg = videos.length ? `${videos.length} videota.` : 'Ei uusia videoita valitulla aikavälillä.';
+    if (failed.length) msg += ' Haku epäonnistui: ' + failed.join('; ');
+    status(msg, failed.length > 0);
+  } catch (e) { status(e.message, true); }
+  $('go').disabled = false;
+}
+
+function setPreset(days){
+  const to = new Date(), from = new Date(Date.now() - days * 864e5);
+  $('from').value = ymd(from); $('to').value = ymd(to);
+}
+
+let lists = store.get('lists', []);
+let current = null;
+
+const fiDate = s => { const [dd, t] = s.split('T'), [y, m, d] = dd.split('-'); return `${+d}.${+m}.${y}` + (t ? ` klo ${t}` : ''); };
+const rangeName = (f, t) => f === t ? fiDate(f) : `${fiDate(f)} – ${fiDate(t)}`;
+
+let viewList = null;
+
+function renderVideos(videos, listId = null, closed = new Set()){
+  viewList = listId;
+  const groups = [];
+  for (const v of videos) {
+    const g = groups[groups.length - 1];
+    if (g && g.name === v.channel) g.items.push(v); else groups.push({ name: v.channel, items: [v] });
+  }
+  $('results').innerHTML = groups.map(g => `<details class="g" data-ch="${esc(g.name)}" ${closed.has(g.name) ? '' : 'open'}>
+    <summary>${esc(g.name)} <small>(${g.items.length === 1 ? '1 video' : g.items.length + ' videota'})</small></summary>
+    ${g.items.map(v => `<div class="video"><a class="vlink" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">
+      <img src="${esc(v.thumb)}" alt="" loading="lazy"><span><b>${esc(v.title)}</b><small>${new Date(v.date).toLocaleString('fi-FI', { dateStyle: 'medium', timeStyle: 'short' })}</small></span></a>
+      <button class="vdel" data-del="${esc(v.id)}" aria-label="Poista video listalta: ${esc(v.title)}">Poista</button></div>`).join('')}
+  </details>`).join('');
+  $('results').hidden = !videos.length;
+}
+
+$('results').onclick = e => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  const id = b.dataset.del;
+  const closed = new Set([...$('results').querySelectorAll('details:not([open])')].map(d => d.dataset.ch));
+  let arr;
+  if (viewList) {
+    const l = lists.find(x => x.id === viewList); if (!l) return;
+    l.videos = l.videos.filter(v => v.id !== id); arr = l.videos;
+    store.set('lists', lists); renderLists();
+  } else if (current) {
+    current.videos = current.videos.filter(v => v.id !== id); arr = current.videos;
+    $('saveOpen').innerHTML = ytLinks(arr); $('savebar').hidden = !arr.length;
+  } else return;
+  renderVideos(arr, viewList, closed);
+  status(`Video poistettu listalta. Jäljellä ${arr.length} videota.`);
+};
+
+function ytLinks(videos){
+  const ids = videos.map(v => v.id), parts = [];
+  for (let i = 0; i < ids.length; i += 50) parts.push(ids.slice(i, i + 50));
+  return parts.map((p, i) => `<a class="btn" href="https://www.youtube.com/watch_videos?video_ids=${p.join(',')}" target="_blank" rel="noopener">${parts.length > 1 ? `Avaa YouTubessa (osa ${i + 1}/${parts.length})` : 'Avaa YouTubessa'}</a>`).join('');
+}
+
+function renderLists(){
+  $('lists').innerHTML = lists.length ? lists.map(l => `<div class="list">
+    <span><b>${esc(l.name)}</b><small>${esc(rangeName(l.from, l.to))} · ${l.videos.length} videota · tallennettu ${new Date(l.savedAt).toLocaleString('fi-FI', { dateStyle: 'medium', timeStyle: 'short' })}</small></span>
+    <span class="acts">${ytLinks(l.videos)}<button data-act="open" data-id="${esc(l.id)}">Avaa</button><button data-act="rename" data-id="${esc(l.id)}">Nimeä uudelleen</button><button data-act="del" data-id="${esc(l.id)}">Poista</button></span></div>`).join('')
+    : '<p class="empty">Ei tallennettuja listoja. Hae videot ja paina "Tallenna lista".</p>';
+}
+
+$('saveList').onclick = () => {
+  if (!current) return;
+  const name = $('listName').value.trim() || rangeName(current.from, current.to);
+  lists.unshift({ id: Date.now().toString(36), name, from: current.from, to: current.to, savedAt: new Date().toISOString(), videos: current.videos });
+  store.set('lists', lists); renderLists();
+  status(`Lista "${name}" tallennettu (${current.videos.length} videota).`);
+};
+
+$('lists').onclick = e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const l = lists.find(x => x.id === b.dataset.id); if (!l) return;
+  if (b.dataset.act === 'open') {
+    current = null; $('savebar').hidden = true;
+    renderVideos(l.videos, l.id); status(`Lista "${l.name}": ${l.videos.length} videota.`);
+    $('results').scrollIntoView({ behavior: 'smooth' });
+  } else if (b.dataset.act === 'rename') {
+    const n = prompt('Listan uusi nimi', l.name);
+    if (n && n.trim()) { l.name = n.trim(); store.set('lists', lists); renderLists(); }
+  } else if (b.dataset.act === 'del') {
+    if (confirm(`Poistetaanko lista "${l.name}"?`)) { lists = lists.filter(x => x !== l); store.set('lists', lists); renderLists(); }
+  }
+};
+
+renderLists();
+
+$('add').onclick = addChannel;
+$('ch').addEventListener('keydown', e => { if (e.key === 'Enter') addChannel(); });
+$('go').onclick = search;
+$('chips').onclick = e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const i = +b.dataset.i, a = b.dataset.a;
+  if (a === 'del') channels.splice(i, 1);
+  else {
+    const j = a === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= channels.length) return;
+    [channels[i], channels[j]] = [channels[j], channels[i]];
+  }
+  store.set('channels', channels); renderChips();
+};
+let toEdited = false;
+$('to').addEventListener('input', () => { toEdited = true; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !toEdited) $('to').value = ymd(new Date()); });
+document.querySelector('.presets').onclick = e => { if (e.target.dataset.d) { setPreset(+e.target.dataset.d); toEdited = false; } };
+$('saveKey').onclick = () => { apiKey = $('key').value.trim(); store.set('apiKey', apiKey); status(apiKey ? 'API-avain tallennettu.' : 'API-avain poistettu.'); };
+
+renderChips();
+$('key').value = apiKey;
+const r = store.get('range', null);
+if (r) $('from').value = r.from.length === 10 ? r.from + 'T00:00' : r.from; else setPreset(7);
+$('to').value = ymd(new Date());
+if (!apiKey) $('settings').open = true;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

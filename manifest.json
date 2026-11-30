@@ -1,0 +1,12 @@
+{
+  "name": "Uudet videot",
+  "short_name": "Videot",
+  "description": "Valittujen YouTube-kanavien uudet videot valitulta aikaväliltä",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f4",
+  "theme_color": "#12242e",
+  "lang": "fi",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
